@@ -33,7 +33,7 @@ nav{display:flex;gap:26px;margin-left:auto}nav a,.tel{text-decoration:none;font-
 .kab{display:flex;align-items:center;gap:7px;min-height:44px;text-decoration:none;font-weight:600;font-size:16px;position:relative}.kab i{position:absolute;left:14px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--must);box-shadow:0 0 0 2px var(--paper)}#head nav [aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px;text-decoration-color:var(--must)}.ways{display:flex;gap:24px}.ways a{padding:9px 0}nav a{padding:12px 0}@media(hover:hover){nav a:hover{text-decoration:underline;text-underline-offset:5px}}header .btn{min-height:44px;padding:0 20px}
 
 .hero{position:relative;height:100svh;min-height:560px;max-height:1180px;overflow:hidden;background:var(--wall)}
-#divan{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#divan:not([data-ready]){opacity:0}#divan{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 .say{position:absolute;inset:clamp(88px,13vh,150px) var(--pad) auto;display:flex;justify-content:space-between;align-items:flex-start;gap:40px;pointer-events:none}
 .say h1{font-size:clamp(30px,min(4.5vw,7.4vh),70px);max-width:11.5em}.say .sub{max-width:350px;display:grid;gap:18px;justify-items:start}.say .sub p{font-weight:550}.say a{pointer-events:auto}
 .hint{position:absolute;left:0;right:0;bottom:clamp(14px,2.6vh,30px);text-align:center;font-weight:650;pointer-events:none;transition:opacity .4s}.hint.off{opacity:0}
@@ -94,7 +94,7 @@ dialog{width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border
 @media(max-width:560px){.vhod{flex-direction:column;align-items:stretch}}
 .vhod .link{white-space:nowrap;min-height:44px}@media(max-width:560px){.vhod .link{justify-self:start;align-self:start;min-height:32px}}
 /* Телефон: третья вещь выглядывает из-за края, пустой расчёт не показываем */
-@media(max-width:760px){.row{gap:14px;--m:112px}.it{min-width:124px;max-width:230px}.mini.nul{display:none}}
+@media(max-width:760px){.row{gap:14px;--m:112px}.it{min-width:124px}.it .pic{width:100%}.it img{max-width:min(250px,64vw);margin:0 auto}.mini.nul{display:none}}
 
 /* CRM мастера и кабинет клиента */
 .kh{position:sticky;top:0;inset:auto;background:var(--paper);border-bottom:1px solid var(--line)}.kh>.link{margin-left:auto;padding:10px 0}.crm .kh>.link{margin-left:0}
@@ -161,7 +161,7 @@ const people=()=>get("lyudi",{}),meTel=()=>{const t=get("ya","");return people()
 const bonus=t=>{const a=load().filter(o=>tel(o.phone)===t),n=a.filter(o=>o.status===2&&!o.disc).length,left=n-a.filter(o=>o.disc&&o.status!==4).length*COST.nado,ready=!!people()[t]&&COST.skidka>0&&left>=COST.nado;return{n:ready?COST.nado:Math.max(0,left),ready}};
 /* Фото с выделенной мебелью. f = {t, w, h, b:[[номер, [x0,y0,x1,y1] | null]]}, G = {номер:{k,on}}, рамки в долях фото. tap(номер) включает и убирает */
 let shotN=0;const okPic=t=>/^data:image\/jpeg;base64,|^primer-\d\.jpg$/.test(t||"")?t:"",order=G=>Object.keys(G).map(Number).sort((a,b)=>a-b);
-function shot(f,G,tap,isNew){const d=el("div",null,"shot"+(isNew?" new":"")),im=el("img"),W=+f.w||4,H=+f.h||3,bx=f.b.filter(b=>b[1]&&G[b[0]]).map(([g,b])=>[g,b.map(Number)]),R=b=>[b[0]*W,b[1]*H,b[2]*W,b[3]*H],r=Math.min(W,H)*.035;im.src=okPic(f.t);im.alt="Фото мебели";d.style.aspectRatio=W+"/"+H;d.style.setProperty("--r",W/H);d.append(im);if(!bx.length)return d;const id="hole"+ ++shotN,on=bx.filter(b=>G[b[0]].on);
+function shot(f,G,tap,isNew){const d=el("div",null,"shot"+(isNew?" new":"")),im=el("img"),W=+f.w||4,H=+f.h||3,bx=f.b.filter(b=>b[1]&&G[b[0]]).map(([g,b])=>[g,b.map(Number)]),R=b=>[b[0]*W,b[1]*H,b[2]*W,b[3]*H],r=Math.min(W,H)*.035;im.decoding="sync";im.src=okPic(f.t);im.alt="Фото мебели";d.style.aspectRatio=W+"/"+H;d.style.setProperty("--r",W/H);d.append(im);if(!bx.length)return d;const id="hole"+ ++shotN,on=bx.filter(b=>G[b[0]].on);
 const rc=(b,c)=>{const[x,y,X,Y]=R(b);return`<rect x="${x}" y="${y}" width="${X-x}" height="${Y-y}" rx="${r}" ${c}/>`},corner=b=>{const[x,y,X,Y]=R(b),l=Math.min(X-x,Y-y)*.22,q=(a,b,sx,sy)=>`M${a} ${b+sy*(r+l)}V${b+sy*r}Q${a} ${b} ${a+sx*r} ${b}H${a+sx*(r+l)}`;return`<path class="cr" d="${q(x,y,1,1)}${q(X,y,-1,1)}${q(X,Y,-1,-1)}${q(x,Y,1,-1)}"/>`};
 const s=el("span",null,"mk");s.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><mask id="${id}"><rect width="${W}" height="${H}" fill="#fff"/>${on.map(b=>rc(b[1],'fill="#000"')).join("")}</mask><rect class="dim" width="${W}" height="${H}" mask="url(#${id})"/>${bx.map(b=>G[b[0]].on?corner(b[1]):rc(b[1],'class="no"')).join("")}</svg>`;d.append(s);
 const N=order(G);for(const[g,b]of bx){const t=G[g],nm=NAME[t.k]||"",e=tap?btn(null,()=>tap(g),"tag"):el("span",null,"tag");if(!t.on)e.classList.add("off");e.append(el("i",t.on?N.indexOf(g)+1:"+"));e.style.left=`min(${b[0]*100}%,100% - 22px)`;e.style.top=`max(3px,${b[1]*100}% - 25px)`;if(tap){e.dataset.f="tag"+g+(f.id||"");e.setAttribute("aria-label",(t.on?"Не чистить: ":"Вернуть: ")+nm)}d.append(e)}return d}
